@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3a4a" id="metaTheme">
 <title>JARVIS Compta</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compta">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
   :root,[data-theme="poly"]{
     --bg:#0b3a4a; --card:#0f4c5f; --card2:#135a70; --line:#1f6b80;
@@ -30,11 +37,18 @@
   html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   header{position:sticky;top:0;z-index:5;background:var(--hdr);backdrop-filter:blur(8px);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky}
-  header h1{font-size:18px;letter-spacing:.5px}
+  header h1{font-size:17px;white-space:nowrap;letter-spacing:.5px}
   header h1 span{color:var(--acc)}
   .month{display:flex;align-items:center;gap:6px}
   .month button{background:var(--card2);border:1px solid var(--line);color:var(--txt);width:34px;height:34px;border-radius:10px;font-size:18px}
-  .month b{min-width:110px;text-align:center;font-size:14px;text-transform:capitalize}
+  .month b{min-width:76px;white-space:nowrap;text-align:center;font-size:13px;text-transform:capitalize}
+  #eye{display:flex;align-items:center;justify-content:center;margin-right:4px}
+  #eye svg{width:18px;height:18px}
+  body.priv .bars{filter:blur(6px)}
+  .split{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;margin-top:8px}
+  .split span{font-size:14px}
+  .split input{text-align:right;font-weight:700}
+  .hint{font-size:12px;color:var(--mut);margin-top:6px}
   main{padding:14px;max-width:760px;margin:0 auto}
   section{display:none}
   section.on{display:block}
@@ -117,6 +131,7 @@
 <header>
   <h1>JARVIS <span>Compta</span></h1>
   <div class="month">
+    <button id="eye" onclick="togglePriv()" aria-label="Afficher ou masquer les montants"></button>
     <button onclick="shiftMonth(-1)" aria-label="Mois précédent">‹</button>
     <b id="monthLabel"></b>
     <button onclick="shiftMonth(1)" aria-label="Mois suivant">›</button>
@@ -125,7 +140,7 @@
 
 <main>
   <!-- TABLEAU DE BORD -->
-  <section id="s-dash" class="on">
+  <section id="s-dash">
     <div id="backupWarn"></div>
     <div class="grid">
       <div class="card kpi big"><small>Bénéfice du mois</small><b id="kBen">0</b></div>
@@ -152,7 +167,7 @@
   </section>
 
   <!-- MOUVEMENTS -->
-  <section id="s-list">
+  <section id="s-list" class="on">
     <input class="search" id="q" placeholder="Rechercher (client, fournisseur, note…)" oninput="renderList()">
     <div class="chips" style="margin-bottom:12px" id="filt">
       <button class="on" data-f="all">Tout</button>
@@ -229,8 +244,8 @@
 <button class="fab" onclick="openForm()" aria-label="Ajouter">+</button>
 
 <nav>
-  <button class="on" data-s="dash" onclick="go('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Bilan</button>
-  <button data-s="list" onclick="go('list')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Mouvements</button>
+  <button class="on" data-s="list" onclick="go('list')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Mouvements</button>
+  <button data-s="dash" onclick="go('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Bilan</button>
   <button data-s="rep" onclick="go('rep')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg>Rapports</button>
   <button data-s="set" onclick="go('set')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
 </nav>
@@ -243,8 +258,8 @@
       <button id="segR" class="r on" onclick="setKind('r')">+ Recette</button>
       <button id="segD" class="d" onclick="setKind('d')">− Dépense</button>
     </div>
-    <label style="margin-top:0">Montant (XPF)</label>
-    <input id="fAmt" class="amount" inputmode="numeric" placeholder="0">
+    <div id="amtWrap"><label style="margin-top:0">Montant (XPF)</label>
+    <input id="fAmt" class="amount" inputmode="numeric" placeholder="0"></div>
     <div class="two">
       <div><label>Date</label><input id="fDate" type="date"></div>
       <div><label>Paiement</label>
@@ -256,6 +271,8 @@
     <datalist id="whoList"></datalist>
     <label id="lCat">Type</label>
     <div class="chips" id="fCats"></div>
+    <div class="hint" id="catHint"></div>
+    <div id="splitBox"></div>
     <label>Note</label>
     <input id="fNote" placeholder="Ex : bras complet, 2e séance…">
     <div style="margin-top:18px"><button class="btn" onclick="saveForm()">Enregistrer</button></div>
@@ -282,9 +299,16 @@ function persist(){
 }
 
 let cur=new Date(); cur=new Date(cur.getFullYear(),cur.getMonth(),1);
-let kind='r', editId=null, selCat=null, filt='all';
+let kind='r', editId=null, selCats=[], splitVals={}, catTouched=false, filt='all';
 
-const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ')+' F';
+const fmtRaw=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ')+' F';
+let hidden=true;
+const fmt=n=>hidden?'•••••• F':fmtRaw(n);
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.06-5.94M9.9 4.24A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg>';
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+function setPriv(h){hidden=h;document.body.classList.toggle('priv',h);$('eye').innerHTML=h?EYE_OFF:EYE_ON;}
+function togglePriv(){setPriv(!hidden);render();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!hidden){setPriv(true);render();}});
 const ym=d=>d.slice(0,7);
 const curYM=()=>cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -306,7 +330,7 @@ function yearItems(y){return DB.items.filter(i=>i.date.slice(0,4)===String(y));}
 
 function render(){
   const y=cur.getFullYear();
-  $('monthLabel').textContent=cur.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  $('monthLabel').textContent=cur.toLocaleDateString('fr-FR',{month:'short',year:'numeric'});
   $('yearLabel').textContent=y; $('repYear').textContent=y;
   const m=monthItems(curYM());
   const R=m.filter(i=>i.kind==='r'), D=m.filter(i=>i.kind==='d');
@@ -372,21 +396,45 @@ function renderReport(){
 
 /* ---------- formulaire ---------- */
 function setKind(k){
+  if(k!==kind) catTouched=false;
   kind=k; $('segR').classList.toggle('on',k==='r'); $('segD').classList.toggle('on',k==='d');
   $('lWho').textContent=k==='r'?'Client':'Fournisseur';
   $('lCat').textContent=k==='r'?'Type':'Catégorie';
   $('fWho').placeholder=k==='r'?'Nom du client':'Ex : fournisseur d\'encres';
   const list=k==='r'?DB.settings.types:DB.settings.cats;
-  if(!list.includes(selCat)) selCat=list[0];
-  $('fCats').innerHTML=list.map(c=>`<button type="button" class="${c===selCat?'on':''}" onclick="selCat=this.textContent;[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${esc(c)}</button>`).join('');
+  selCats=selCats.filter(c=>list.includes(c)); if(!selCats.length) selCats=[list[0]];
+  renderCats();
   const names=[...new Set(DB.items.filter(i=>i.kind===k&&i.who).map(i=>i.who))].slice(-200);
   $('whoList').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+}
+function curList(){return kind==='r'?DB.settings.types:DB.settings.cats;}
+function renderCats(){
+  const list=curList();
+  $('fCats').innerHTML=list.map((c,ix)=>`<button type="button" class="${selCats.includes(c)?'on':''}" onclick="toggleCat(${ix})">${esc(c)}</button>`).join('');
+  const multi=selCats.length>1;
+  $('catHint').textContent=editId?'':(multi?'Répartis le montant entre les catégories choisies.':'Astuce : touche plusieurs catégories pour répartir un même achat.');
+  $('amtWrap').style.display=multi?'none':'block';
+  if(!multi){$('splitBox').innerHTML='';return;}
+  $('splitBox').innerHTML=selCats.map((c,ix)=>`<div class="split"><span>${esc(c)}</span><input inputmode="numeric" placeholder="0" value="${esc(splitVals[c]||'')}" oninput="splitVals[selCats[${ix}]]=this.value;splitTotal()"></div>`).join('')+`<div class="row" style="margin-top:6px"><span>Total</span><b id="splitTot"></b></div>`;
+  splitTotal();
+}
+const toInt=v=>parseInt(String(v||'').replace(/[^\d]/g,''),10)||0;
+function splitTotal(){const t=selCats.reduce((a,c)=>a+toInt(splitVals[c]),0);const e=$('splitTot');if(e)e.textContent=fmtRaw(t);}
+function toggleCat(ix){
+  const c=curList()[ix];
+  if(editId||!catTouched){catTouched=true;selCats=[c];}
+  else if(selCats.includes(c)){if(selCats.length>1)selCats=selCats.filter(x=>x!==c);}
+  else{
+    if(selCats.length===1&&toInt($('fAmt').value)&&!splitVals[selCats[0]]) splitVals[selCats[0]]=$('fAmt').value;
+    selCats.push(c);
+  }
+  renderCats();
 }
 function openForm(id){
   editId=id||null;
   const i=id?DB.items.find(x=>x.id===id):null;
   $('fTitle').textContent=i?'Modifier':'Nouveau mouvement';
-  selCat=i?i.cat:null;
+  selCats=i?[i.cat]:[]; splitVals={}; catTouched=false;
   setKind(i?i.kind:(kind||'r'));
   $('fAmt').value=i?i.amount:'';
   const t=today(); $('fDate').value=i?i.date:(ym(t)===curYM()?t:curYM()+'-01');
@@ -398,13 +446,24 @@ function openForm(id){
 }
 function closeForm(){$('modal').classList.remove('on');}
 function saveForm(){
-  const amount=parseInt(String($('fAmt').value).replace(/[^\d]/g,''),10);
-  if(!amount){toast('Indique un montant');return;}
   const date=$('fDate').value; if(!date){toast('Indique une date');return;}
-  const o={kind,amount,date,pay:$('fPay').value,who:$('fWho').value.trim(),cat:selCat,note:$('fNote').value.trim()};
-  if(editId){Object.assign(DB.items.find(x=>x.id===editId),o);}
-  else DB.items.push(Object.assign(o,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now()}));
-  persist(); closeForm(); toast(editId?'Modifié ✓':'Enregistré ✓');
+  const base={kind,date,pay:$('fPay').value,who:$('fWho').value.trim(),note:$('fNote').value.trim()};
+  const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let n=1;
+  if(selCats.length>1){
+    const amts=selCats.map(c=>toInt(splitVals[c]));
+    if(amts.some(a=>!a)){toast('Indique un montant pour chaque catégorie');return;}
+    const g=newId();
+    selCats.forEach((c,ix)=>DB.items.push(Object.assign({},base,{cat:c,amount:amts[ix],group:g,id:newId()+ix,created:Date.now()+ix})));
+    n=selCats.length;
+  }else{
+    const amount=toInt($('fAmt').value);
+    if(!amount){toast('Indique un montant');return;}
+    const o=Object.assign({},base,{amount,cat:selCats[0]});
+    if(editId){Object.assign(DB.items.find(x=>x.id===editId),o);}
+    else DB.items.push(Object.assign(o,{id:newId(),created:Date.now()}));
+  }
+  persist(); closeForm(); toast(editId?'Modifié ✓':(n>1?n+' lignes enregistrées ✓':'Enregistré ✓'));
   cur=new Date(+date.slice(0,4),+date.slice(5,7)-1,1); render();
 }
 function delItem(){
@@ -477,7 +536,7 @@ function applyTheme(t){
 }
 document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{DB.settings.theme=b.dataset.t;persist();applyTheme(b.dataset.t);});
 
-load(); applyTheme(DB.settings.theme); fillSettings(); render();
+load(); applyTheme(DB.settings.theme); setPriv(true); fillSettings(); render();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
